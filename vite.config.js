@@ -11,6 +11,7 @@ export default defineConfig({
                  'resources/js/app.js',
                  'resources/js/display.js',
                 'resources/js/agent.js',
+                'resources/js/pusher.js',
                 ],
             refresh: true,
         }),
