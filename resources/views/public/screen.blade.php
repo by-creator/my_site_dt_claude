@@ -180,6 +180,66 @@
             align-items: center;
             box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
         }
+
+        .audio-alert {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+        /* ===== AUDIO ===== */
+
+.audio-alert-box {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 16px;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,.3);
+    animation: pop 0.3s ease-out;
+}
+
+.audio-alert-box h3 {
+    margin: 0 0 10px;
+    font-size: 24px;
+}
+
+.audio-alert-box p {
+    color: #475569;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.audio-btn {
+    background: #1e40af;
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.audio-btn:hover {
+    background: #1d4ed8;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
     </style>
 </head>
 
