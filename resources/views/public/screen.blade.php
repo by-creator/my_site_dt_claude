@@ -260,7 +260,7 @@
 
 <body>
 
-    <div id="audio-alert" class="audio-alert">
+    <div id="audio-overlay" class="audio-alert">
     <div class="audio-alert-box">
         <h3>🔊 Activer le son</h3>
         <p>
