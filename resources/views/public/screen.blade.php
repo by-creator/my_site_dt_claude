@@ -191,59 +191,64 @@
     z-index: 9999;
 }
 
-        /* ===== AUDIO ===== */
-
-.audio-alert-box {
-    background: #ffffff;
-    padding: 40px;
-    border-radius: 16px;
-    max-width: 420px;
-    text-align: center;
-    box-shadow: 0 30px 60px rgba(0,0,0,.3);
-    animation: pop 0.3s ease-out;
-}
-
-.audio-alert-box h3 {
-    margin: 0 0 10px;
-    font-size: 24px;
-}
-
-.audio-alert-box p {
-    color: #475569;
-    font-size: 16px;
-    margin-bottom: 25px;
-}
-
-.audio-btn {
-    background: #1e40af;
-    color: white;
-    border: none;
-    padding: 14px 22px;
-    font-size: 16px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.audio-btn:hover {
-    background: #1d4ed8;
-}
-
-        .audio-overlay {
+       /* ===============================
+   🔊 AUDIO OVERLAY
+   =============================== */
+.audio-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.75); /* fond sombre */
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 9999;
 }
 
+/* Carte centrale */
+.audio-modal {
+    background: #ffffff;
+    padding: 30px 35px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    animation: pop 0.25s ease-out;
+}
+
+.audio-modal h3 {
+    margin-bottom: 10px;
+    font-size: 22px;
+    color: #1e293b;
+}
+
+.audio-modal p {
+    font-size: 15px;
+    color: #475569;
+    margin-bottom: 20px;
+}
+
+/* Bouton */
+.btn-primary {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+/* Masquage après activation */
 .audio-overlay.hidden {
     display: none;
 }
 
-
+/* Animation légère */
 @keyframes pop {
     from {
         transform: scale(0.9);
@@ -255,23 +260,27 @@
     }
 }
 
+
+
+
     </style>
 </head>
 
 <body>
 
-    <div id="audio-overlay" class="audio-alert">
-    <div class="audio-alert-box">
+    <div id="audio-overlay" class="audio-overlay">
+    <div class="audio-modal">
         <h3>🔊 Activer le son</h3>
         <p>
             Pour entendre l’annonce vocale et la sonnerie,
             veuillez activer le son.
         </p>
-        <button id="enable-sound" class="audio-btn">
+        <button id="enable-sound" class="btn-primary">
             ▶️ Activer le son
         </button>
     </div>
 </div>
+
 
 
 
