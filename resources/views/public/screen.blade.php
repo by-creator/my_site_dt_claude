@@ -229,6 +229,21 @@
     background: #1d4ed8;
 }
 
+        .audio-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.audio-overlay.hidden {
+    display: none;
+}
+
+
 @keyframes pop {
     from {
         transform: scale(0.9);
@@ -245,18 +260,19 @@
 
 <body>
 
-    <div id="audio-alert" class="audio-alert">
-    <div class="audio-alert-box">
+    <div id="audio-overlay" class="audio-overlay">
+    <div class="audio-modal">
         <h3>🔊 Activer le son</h3>
         <p>
             Pour entendre l’annonce vocale et la sonnerie,
             veuillez activer le son.
         </p>
-        <button id="enable-sound" class="audio-btn">
+        <button id="enable-sound" class="btn-primary">
             ▶️ Activer le son
         </button>
     </div>
 </div>
+
 
 
     <div class="screen">
