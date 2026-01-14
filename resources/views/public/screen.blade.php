@@ -260,6 +260,52 @@
     }
 }
 
+/* ===============================
+   📣 CARD APPEL CLIENT
+   =============================== */
+
+.call-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 55vh; /* prend la place principale */
+}
+
+.call-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 60px 80px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+    min-width: 60%;
+}
+
+/* Ligne agent */
+.agent-line {
+    font-size: 36px;
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 18px;
+}
+
+/* Ligne client (plus visible) */
+.client-line {
+    font-size: 64px;
+    font-weight: 800;
+    color: #020617;
+}
+
+/* Responsive TV / écran réduit */
+@media (max-width: 900px) {
+    .call-card {
+        padding: 40px;
+        min-width: 90%;
+    }
+
+    .client-line {
+        font-size: 48px;
+    }
+}
 
 
 
@@ -287,15 +333,18 @@
     <div class="screen">
 
         <!-- ===== ZONE CENTRALE PERMANENTE ===== -->
-        <div class="center-display">
-            <div class="agent-line" id="agent-line">
-                Agent —
-            </div>
-
-            <div class="client-line" id="client-line">
-                Client —
-            </div>
+        <div class="call-wrapper">
+    <div class="call-card">
+        <div id="agent-line" class="agent-line">
+            Agent —
         </div>
+
+        <div id="client-line" class="client-line">
+            Client —
+        </div>
+    </div>
+</div>
+
 
         <!-- ===== FOOTER QR ===== -->
         <div class="footer">
