@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Écran d’appel clients</title>
+    <script src="/js/qrcode.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="pusher-key" content="{{ config('broadcasting.connections.pusher.key') }}">
+    <meta name="pusher-cluster" content="{{ config('broadcasting.connections.pusher.options.cluster') }}">
+
+
+    {{-- Pusher --}}
+    <script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #1e40af;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* ===== HEADER / MAIN CALL ===== */
+        .call-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .06);
+        }
+
+        .guichet {
+            font-size: 64px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .client {
+            font-size: 72px;
+            font-weight: 800;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .info-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .05);
+        }
+
+        .info-card img {
+            width: 130px;
+            height: 130px;
+        }
+
+        .info-text h4 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+        }
+
+        .info-text p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .step {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ===== AUDIO ICON (OPTIONNEL) ===== */
+        .audio-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            opacity: .4;
+        }
+
+
+        /* ===== QR CODES ===== */
+        #qr-wifi,
+        #qr-ticket {
+            width: 130px;
+            height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== RESPONSIVE ===== */
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        .screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #f5f7fb;
+        }
+
+        /* ===== ZONE CENTRALE ===== */
+        .center-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .agent-line {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 20px;
+        }
+
+        .client-line {
+            font-size: 80px;
+            font-weight: 900;
+            color: #020617;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .info-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="screen">
+
+        <!-- ===== ZONE CENTRALE PERMANENTE ===== -->
+        <div class="center-display">
+            <div class="agent-line" id="agent-line">
+                Agent —
+            </div>
+
+            <div class="client-line" id="client-line">
+                Client —
+            </div>
+        </div>
+
+        <!-- ===== FOOTER QR ===== -->
+        <div class="footer">
+            <div class="info-card">
+                <div id="qr-wifi"></div>
+                <div class="info-text">
+                    <h4>Code QR pour se connecter au réseau WI-FI</h4>
+                    <p>Étape 1 : Connexion à internet</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div id="qr-ticket"></div>
+                <div class="info-text">
+                    <h4>Code QR pour prendre un ticket</h4>
+                    <p>Étape 2 : Choix du ticket</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {{-- Sonnerie --}}
+    <audio id="ding" src="/ding.mp3" preload="auto"></audio>
+
+    {{-- JS --}}
+
+    <script type="module" src="{{ Vite::asset('resources/js/display.js') }}"></script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ===============================
+               1️⃣ QR CODE WIFI
+               =============================== */
+
+            // ⚠️ À CONFIGURER
+            const WIFI_SSID = "MonReseauWifi";
+            const WIFI_PASSWORD = "motdepasse123";
+            const WIFI_TYPE = "WPA"; // WPA | WEP | nopass
+
+            // Format standard WiFi QR
+            const wifiPayload =
+                `WIFI:T:${WIFI_TYPE};S:${WIFI_SSID};P:${WIFI_PASSWORD};;`;
+
+            new QRCode(document.getElementById("qr-wifi"), {
+                text: wifiPayload,
+                width: 130,
+                height: 130,
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+
+            /* ===============================
+               2️⃣ QR CODE PRISE DE TICKET
+               =============================== */
+
+            const ticketUrl = "{{ route('ticket.create') }}";
+
+            new QRCode(document.getElementById("qr-ticket"), {
+                text: ticketUrl,
+                width: 130,
+                height: 130,
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+        });
+    </script>
+
+    <button id="enable-sound"
+        style="
+            position:fixed;
+            top:20px;
+            left:50px;
+            z-index:999;
+            padding:10px 10px;
+            font-size:16px;
+            border:none;
+            border-radius:8px;
+            background:#1e40af;
+            color:white;
+            cursor:pointer;">
+        🔊
+    </button>
+
+
+
+</body>
+
+</html>
