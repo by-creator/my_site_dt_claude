@@ -1,15 +1,18 @@
 import Pusher from "pusher-js";
 
-window.PusherInstance = function () {
-    if (window._pusher) return window._pusher;
+window.PusherInstance = () => {
+    const metaKey = document.querySelector('meta[name="pusher-key"]');
+    const metaCluster = document.querySelector('meta[name="pusher-cluster"]');
 
-    window._pusher = new Pusher(
-        document.querySelector('meta[name="pusher-key"]').content,
-        {
-            cluster: document.querySelector('meta[name="pusher-cluster"]').content,
-            forceTLS: true,
-        }
-    );
+    if (!metaKey || !metaKey.content) {
+        console.error("❌ Pusher key introuvable");
+        throw new Error("Pusher key missing");
+    }
 
-    return window._pusher;
+    console.log("🟢 Pusher key détectée :", metaKey.content);
+
+    return new Pusher(metaKey.content, {
+        cluster: metaCluster?.content || "mt1",
+        forceTLS: true,
+    });
 };
