@@ -31,6 +31,7 @@
                 <button class="btn btn-primary">
                     {{ isset($agent) ? 'Mettre à jour' : 'Créer' }}
                 </button>
+                <br>
                 <a href="{{ route('agents.index') }}" class="btn btn-secondary">
                     Annuler
                 </a>
