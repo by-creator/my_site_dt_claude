@@ -224,7 +224,7 @@
 
     {{-- JS --}}
 
-    <script type="module" src="{{ Vite::asset('resources/js/display.js') }}"></script>
+    @vite('resources/js/display.js')
 
 
     <script>
