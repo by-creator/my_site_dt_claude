@@ -366,22 +366,6 @@
         });
     </script>
 
-    <button id="enable-sound"
-        style="
-            position:fixed;
-            top:20px;
-            left:50px;
-            z-index:999;
-            padding:10px 10px;
-            font-size:16px;
-            border:none;
-            border-radius:8px;
-            background:#1e40af;
-            color:white;
-            cursor:pointer;">
-        🔊
-    </button>
-
 
 
 </body>
