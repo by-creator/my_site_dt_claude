@@ -17,78 +17,96 @@ document.addEventListener("DOMContentLoaded", () => {
        🎟️ ÉTAT COURANT
        =============================== */
     const currentClientEl = document.getElementById("current-client");
+    const waitingCountEl = document.getElementById("waiting-count");
+
     let currentTicketId = currentClientEl?.dataset.ticketId || null;
 
-    console.log("🎯 Ticket initial :", currentTicketId ?? "aucun");
+    console.log(
+        "🎯 Ticket initial agent :",
+        currentTicketId ?? "aucun"
+    );
 
     /* ===============================
-       📡 PUSHER (CANAL AGENT UNIQUEMENT)
+       ⚙️ CONFIG AGENT
+       =============================== */
+    const agentId = window.AGENT_CONFIG.agentId;
+    const serviceId = window.AGENT_CONFIG.serviceId;
+
+    /* ===============================
+       📡 PUSHER – CANAL PRIVÉ AGENT
        =============================== */
     const pusher = window.PusherInstance();
-    const agentId = window.AGENT_CONFIG.agentId;
 
-    const channel = pusher.subscribe("agent." + agentId);
+    // 🔒 chaque agent écoute SON canal
+    const channel = pusher.subscribe(`agent.${agentId}`);
 
+    /* ===============================
+       📣 TICKET APPELÉ (POUR MOI)
+       =============================== */
     channel.bind("TicketCalled", (data) => {
-        console.log("📣 [AGENT] TicketCalled POUR MOI", data);
+        console.log("📣 [AGENT] TicketCalled", data);
 
-        const counter = document.getElementById("waiting-count");
-        if (counter) {
-            counter.innerText = Math.max(0, Number(counter.innerText) - 1);
-        }
+        // 🔒 sécurité : ignorer si ce n’est pas mon agent
+        if (data.agent_id !== agentId) return;
 
+        // 1️⃣ MAJ ticket courant
         currentTicketId = data.id;
 
+        // 2️⃣ UI : client en cours
         currentClientEl.innerText = data.code;
         currentClientEl.dataset.ticketId = data.id;
 
-        console.log("✅ Écran mis à jour pour le ticket");
-    });
-
-    channel.bind("TicketCreated", (data) => {
-        console.log("🎟️ TicketCreated reçu", data);
-
-        const counter = document.getElementById("waiting-count");
-        if (!counter) return;
-
-        const myServiceId = Number(counter.dataset.serviceId);
-
-        // 🔒 Ne compter QUE les tickets du service de l’agent
-        if (data.service_id !== myServiceId) {
-            console.log("ℹ️ Ticket ignoré (autre service)");
-            return;
+        // 3️⃣ décrémenter attente
+        if (waitingCountEl) {
+            waitingCountEl.innerText = Math.max(
+                0,
+                Number(waitingCountEl.innerText) - 1
+            );
         }
 
-        const current = Number(counter.innerText);
-        counter.innerText = current + 1;
-
-        console.log("➕ Client en attente affiché");
-    });
-
-    channel.bind("TicketClosed", (data) => {
-        console.log("✅ TicketClosed reçu", data);
-
-        // 🔒 IMPORTANT : ne réagir QUE si c’est le ticket de CET agent
-        if (!currentTicketId || data.id !== Number(currentTicketId)) {
-            console.log("ℹ️ TicketClosed ignoré (pas mon ticket)");
-            return;
-        }
-
-        console.log("🧹 [AGENT] Réinitialisation écran");
-
-        // 1️⃣ Reset état JS
-        currentTicketId = null;
-
-        // 2️⃣ Reset UI
-        const el = document.getElementById("current-client");
-        if (el) {
-            el.innerText = "—";
-            el.dataset.ticketId = "";
-        }
+        console.log("✅ Client affiché pour cet agent");
     });
 
     /* ===============================
-       🎛️ ACTIONS AGENT
+       🎟️ NOUVEAU TICKET (ATTENTE)
+       =============================== */
+    channel.bind("TicketCreated", (data) => {
+        console.log("🎟️ TicketCreated", data);
+
+        // 🔒 ne compter QUE les tickets du service de l’agent
+        if (data.service_id !== serviceId) return;
+
+        if (waitingCountEl) {
+            waitingCountEl.innerText =
+                Number(waitingCountEl.innerText) + 1;
+        }
+
+        console.log("➕ Client ajouté à l’attente");
+    });
+
+    /* ===============================
+       ✅ TICKET CLÔTURÉ
+       =============================== */
+    channel.bind("TicketClosed", (data) => {
+        console.log("✅ TicketClosed", data);
+
+        // 🔒 ignorer si ce n’est PAS mon ticket
+        if (!currentTicketId || data.id !== Number(currentTicketId)) {
+            console.log("ℹ️ TicketClosed ignoré (autre agent)");
+            return;
+        }
+
+        // reset état
+        currentTicketId = null;
+
+        currentClientEl.innerText = "—";
+        currentClientEl.dataset.ticketId = "";
+
+        console.log("🧹 Client retiré de l’écran agent");
+    });
+
+    /* ===============================
+       🎛️ ACTIONS AGENT (SANS RELOAD)
        =============================== */
     document.addEventListener("click", (e) => {
         const button = e.target.closest(".agent-action");
@@ -125,15 +143,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
 
             default:
+                console.warn("❌ Action inconnue");
                 return;
-        }
-
-        if (
-            ["termine", "absent", "incomplet"].includes(action) &&
-            !currentTicketId
-        ) {
-            alert("Aucun ticket en cours pour cet agent");
-            return;
         }
 
         fetch(url, {
@@ -146,17 +157,10 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((res) => res.json())
             .then((data) => {
                 console.log(`🟢 [AGENT] ${action} OK`, data);
-
-                // ⚠️ Sécurité UX : reset immédiat local
-                if (action !== "call" && action !== "rappel") {
-                    currentTicketId = null;
-
-                    const el = document.getElementById("current-client");
-                    if (el) {
-                        el.innerText = "—";
-                        el.dataset.ticketId = "";
-                    }
-                }
+                // ⚠️ UI mise à jour UNIQUEMENT via Pusher
+            })
+            .catch((err) => {
+                console.error(`🔴 [AGENT] ${action} ERROR`, err);
             });
     });
 });
