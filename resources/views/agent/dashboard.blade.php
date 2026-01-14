@@ -132,7 +132,7 @@
         </div>
 
         {{-- ===== ACTIONS ===== --}}
-        <div class="d-flex gap-43 flex-wrap">
+        <div class="d-flex gap-40 flex-wrap">
             <button type="button" class="btn btn-primary agent-action" data-action="call" data-status="call">
                 📣 Suivant
             </button>
