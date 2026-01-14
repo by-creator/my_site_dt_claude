@@ -12,6 +12,54 @@ document.addEventListener("DOMContentLoaded", () => {
     const audio = document.getElementById("ding");
 
     /* ===============================
+       🔔 UTILITAIRE : DING → VOIX
+       =============================== */
+    const playDingThenSpeak = (text) => {
+        if (!audioUnlocked) {
+            console.log("🟡 [AUDIO] Audio non débloqué");
+            return;
+        }
+
+        // Stop toute synthèse en cours
+        if ("speechSynthesis" in window) {
+            speechSynthesis.cancel();
+        }
+
+        audio.currentTime = 0;
+
+        audio.onended = () => {
+            console.log("🗣️ Ding terminé → lancement voix");
+
+            if (!speechUnlocked || !("speechSynthesis" in window)) return;
+
+            const msg = new SpeechSynthesisUtterance(text);
+
+            // 🇫🇷 Paramètres voix FR clairs
+            msg.lang = "fr-FR";
+            msg.rate = 0.85;
+            msg.pitch = 1.0;
+            msg.volume = 1.0;
+
+            // 🎙️ Sélection voix française si dispo
+            const voices = speechSynthesis.getVoices();
+            const frVoice =
+                voices.find(v => v.lang === "fr-FR" && v.name.toLowerCase().includes("female"))
+                || voices.find(v => v.lang === "fr-FR");
+
+            if (frVoice) {
+                msg.voice = frVoice;
+                console.log("🎙️ Voix utilisée :", frVoice.name);
+            }
+
+            speechSynthesis.speak(msg);
+        };
+
+        audio.play()
+            .then(() => console.log("🔔 Ding joué"))
+            .catch(err => console.warn("🔴 Ding bloqué", err));
+    };
+
+    /* ===============================
        📡 PUSHER
        =============================== */
     const pusher = window.PusherInstance();
@@ -22,77 +70,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
         currentCall = data;
 
-        agentLine.innerText = `Agent Guichet ${data.agent}`;
-        clientLine.innerText = `Client ${data.code}`;
+        // 🖥️ Affichage permanent (1 seule ligne)
+        agentLine.innerText = `Agent — Guichet ${data.agent}`;
+        clientLine.innerText = `Client — ${data.code}`;
 
-        // 🔔 Son
-        if (audioUnlocked) {
-            audio.currentTime = 0;
-            audio.play().catch(() => {});
-        }
+        // Nettoyage du code ticket (V-12 → V 12)
+        const readableCode = data.code.replace("-", " ");
 
-        // 🗣️ Voix
-        // 🗣️ Voix
-        if (speechUnlocked && "speechSynthesis" in window) {
-            speechSynthesis.cancel();
+        // Phrase claire avec pauses naturelles
+        const text =
+            `Le client ${readableCode}. Veuillez vous présenter au guichet ${data.agent}.`;
 
-            // Nettoyage du code ticket (V-12 → V 12)
-            const readableCode = data.code.replace("-", " ");
-
-            // Phrase claire + pause naturelle
-            const text = `Le client ${readableCode}. Veuillez vous présenter au guichet ${data.agent}.`;
-
-            const msg = new SpeechSynthesisUtterance(text);
-
-            // 🇫🇷 Paramètres optimisés FR
-            msg.lang = "fr-FR";
-            msg.rate = 0.85; // plus lent = plus clair
-            msg.pitch = 1.0; // voix naturelle
-            msg.volume = 1.0;
-
-            // 🎙️ Choix d’une vraie voix française si dispo
-            const voices = speechSynthesis.getVoices();
-            const frVoice =
-                voices.find(
-                    (v) =>
-                        v.lang === "fr-FR" &&
-                        v.name.toLowerCase().includes("female")
-                ) || voices.find((v) => v.lang === "fr-FR");
-
-            if (frVoice) {
-                msg.voice = frVoice;
-                console.log("🎙️ Voix utilisée :", frVoice.name);
-            }
-
-            speechSynthesis.speak(msg);
-        }
+        playDingThenSpeak(text);
     });
 
-    channel.bind("TicketClosed", (data) => {
-        console.log("✅ TicketClosed", data);
+    channel.bind("TicketClosed", () => {
+        console.log("✅ TicketClosed");
 
-        // 🔁 Retour état vide
         currentCall = null;
+
+        // 🔁 Retour état neutre (PERMANENT)
         agentLine.innerText = "Agent —";
         clientLine.innerText = "Client —";
     });
 
     /* ===============================
-       🔓 AUDIO (interaction utilisateur)
+       🔓 DÉBLOCAGE AUDIO (1 CLIC)
        =============================== */
     document.addEventListener(
         "click",
         () => {
             if (audioUnlocked) return;
 
-            audio
-                .play()
+            audio.play()
                 .then(() => {
                     audio.pause();
                     audio.currentTime = 0;
                     audioUnlocked = true;
                     speechUnlocked = true;
-                    console.log("🔊 Audio débloqué");
+                    console.log("🔊 Audio + voix débloqués");
                 })
                 .catch(() => {});
         },
