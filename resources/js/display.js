@@ -1,9 +1,15 @@
 import "./pusher";
 
+/* ===============================
+   🔊 ÉTAT GLOBAL
+   =============================== */
 let audioUnlocked = false;
 let speechUnlocked = false;
 let currentCall = null;
 
+/* ===============================
+   🟢 INIT
+   =============================== */
 document.addEventListener("DOMContentLoaded", () => {
     console.log("🟢 [SCREEN] Ready");
 
@@ -11,55 +17,55 @@ document.addEventListener("DOMContentLoaded", () => {
     const clientLine = document.getElementById("client-line");
     const audio = document.getElementById("ding");
 
+    const overlay = document.getElementById("audio-overlay");
+    const enableBtn = document.getElementById("enable-sound");
+
     /* ===============================
        🔔 UTILITAIRE : DING → VOIX
        =============================== */
     const playDingThenSpeak = (text) => {
         if (!audioUnlocked) {
-            console.log("🟡 [AUDIO] Audio non débloqué");
+            console.log("🟡 [AUDIO] Non débloqué → ignoré");
             return;
         }
 
-        // Stop toute synthèse en cours
+        // Stop toute voix en cours
         if ("speechSynthesis" in window) {
             speechSynthesis.cancel();
         }
 
         audio.currentTime = 0;
 
-        // 👉 une seule exécution après le ding
-        audio.addEventListener(
-            "ended",
-            () => {
-                console.log("🗣️ Ding terminé → lancement voix");
+        audio.onended = () => {
+            console.log("🗣️ Ding terminé → voix");
 
-                if (!speechUnlocked || !("speechSynthesis" in window)) return;
+            if (!speechUnlocked || !("speechSynthesis" in window)) return;
 
-                const msg = new SpeechSynthesisUtterance(text);
+            const msg = new SpeechSynthesisUtterance(text);
 
-                // 🇫🇷 Paramètres voix FR clairs
-                msg.lang = "fr-FR";
-                msg.rate = 0.85;
-                msg.pitch = 1.0;
-                msg.volume = 1.0;
+            // 🇫🇷 Paramètres voix optimisés
+            msg.lang = "fr-FR";
+            msg.rate = 0.85;
+            msg.pitch = 1.0;
+            msg.volume = 1.0;
 
-                const voices = speechSynthesis.getVoices();
-                const frVoice =
-                    voices.find(
-                        (v) =>
-                            v.lang === "fr-FR" &&
-                            v.name.toLowerCase().includes("female")
-                    ) || voices.find((v) => v.lang === "fr-FR");
+            // 🎙️ Choix d’une voix française
+            const voices = speechSynthesis.getVoices();
+            const frVoice =
+                voices.find(
+                    (v) =>
+                        v.lang === "fr-FR" &&
+                        v.name.toLowerCase().includes("female")
+                ) ||
+                voices.find((v) => v.lang === "fr-FR");
 
-                if (frVoice) {
-                    msg.voice = frVoice;
-                    console.log("🎙️ Voix utilisée :", frVoice.name);
-                }
+            if (frVoice) {
+                msg.voice = frVoice;
+                console.log("🎙️ Voix :", frVoice.name);
+            }
 
-                speechSynthesis.speak(msg);
-            },
-            { once: true }
-        );
+            speechSynthesis.speak(msg);
+        };
 
         audio
             .play()
@@ -73,51 +79,64 @@ document.addEventListener("DOMContentLoaded", () => {
     const pusher = window.PusherInstance();
     const channel = pusher.subscribe("tickets");
 
+    /* ===============================
+       📣 APPEL CLIENT
+       =============================== */
     channel.bind("TicketCalled", (data) => {
         console.log("📣 TicketCalled", data);
 
         currentCall = data;
 
-        // 🖥️ AFFICHAGE PERMANENT (UNE SEULE LIGNE)
+        // 🖥️ Affichage permanent (UNE SEULE LIGNE)
         agentLine.innerText = `Agent — Guichet ${data.agent}`;
         clientLine.innerText = `Client — ${data.code}`;
 
-        // Lecture vocale lisible
+        // Nettoyage du code (V-12 → V 12)
         const readableCode = data.code.replace("-", " ");
+
         const text = `Le client ${readableCode}. Veuillez vous présenter au guichet ${data.agent}.`;
 
         playDingThenSpeak(text);
     });
 
+    /* ===============================
+       ✅ FIN DE TRAITEMENT
+       =============================== */
     channel.bind("TicketClosed", () => {
         console.log("✅ TicketClosed");
 
         currentCall = null;
 
-        // 🔁 ÉTAT NEUTRE PERMANENT
+        // 🔁 État neutre permanent
         agentLine.innerText = "Agent —";
         clientLine.innerText = "Client —";
     });
 
     /* ===============================
-       🔓 DÉBLOCAGE AUDIO (1 SEUL CLIC)
+       🔓 DÉBLOCAGE AUDIO (BOUTON)
        =============================== */
-    document.addEventListener(
-        "click",
-        () => {
-            if (audioUnlocked) return;
+    enableBtn?.addEventListener("click", () => {
+        console.log("🟢 [AUDIO] Activation demandée");
 
-            audio
-                .play()
-                .then(() => {
-                    audio.pause();
-                    audio.currentTime = 0;
-                    audioUnlocked = true;
-                    speechUnlocked = true;
-                    console.log("🔊 Audio + voix débloqués");
-                })
-                .catch(() => {});
-        },
-        { once: true }
-    );
+        audio
+            .play()
+            .then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+
+                audioUnlocked = true;
+                speechUnlocked = true;
+
+                console.log("🔊 Audio + voix débloqués");
+
+                // ✅ FERMETURE DU POPUP
+                overlay?.classList.add("hidden");
+
+                // Sécurité UX
+                enableBtn.disabled = true;
+            })
+            .catch((err) => {
+                console.warn("🔴 Déblocage audio refusé", err);
+            });
+    });
 });
