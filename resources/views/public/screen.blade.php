@@ -260,14 +260,14 @@
 
 <body>
 
-    <div id="audio-overlay" class="audio-overlay">
-    <div class="audio-modal">
+    <div id="audio-alert" class="audio-alert">
+    <div class="audio-alert-box">
         <h3>🔊 Activer le son</h3>
         <p>
             Pour entendre l’annonce vocale et la sonnerie,
             veuillez activer le son.
         </p>
-        <button id="enable-sound" class="btn-primary">
+        <button id="enable-sound" class="audio-btn">
             ▶️ Activer le son
         </button>
     </div>
