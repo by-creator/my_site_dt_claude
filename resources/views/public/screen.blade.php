@@ -383,8 +383,8 @@
                =============================== */
 
             // ⚠️ À CONFIGURER
-            const WIFI_SSID = "MonReseauWifi";
-            const WIFI_PASSWORD = "motdepasse123";
+            const WIFI_SSID = "DTLBOX23";
+            const WIFI_PASSWORD = "P@sser=123";
             const WIFI_TYPE = "WPA"; // WPA | WEP | nopass
 
             // Format standard WiFi QR
