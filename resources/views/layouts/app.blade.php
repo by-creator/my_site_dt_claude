@@ -10,6 +10,8 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <meta http-equiv="refresh" content="10">
+
 
     <title>Gfa | Manager</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

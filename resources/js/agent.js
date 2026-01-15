@@ -19,64 +19,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentClientEl = document.getElementById("current-client");
     const waitingCountEl = document.getElementById("waiting-count");
 
-    let currentTicketId = currentClientEl?.dataset.ticketId
-        ? Number(currentClientEl.dataset.ticketId)
-        : null;
+    let currentTicketId = currentClientEl?.dataset.ticketId || null;
 
-    console.log("🎯 Ticket initial agent :", currentTicketId ?? "aucun");
+    console.log(
+        "🎯 Ticket initial agent :",
+        currentTicketId ?? "aucun"
+    );
 
     /* ===============================
        ⚙️ CONFIG AGENT
        =============================== */
-    const agentId = Number(window.AGENT_CONFIG.agentId);
-    const serviceId = Number(window.AGENT_CONFIG.serviceId);
+    const agentId = window.AGENT_CONFIG.agentId;
+    const serviceId = window.AGENT_CONFIG.serviceId;
 
     /* ===============================
-       📡 PUSHER – CANAL GLOBAL TICKETS
+       📡 PUSHER – CANAL PRIVÉ AGENT
        =============================== */
     const pusher = window.PusherInstance();
-    const channel = pusher.subscribe("tickets");
+
+    // 🔒 chaque agent écoute SON canal
+    const channel = pusher.subscribe(`agent.${agentId}`);
 
     /* ===============================
-       🎟️ NOUVEAU TICKET (ATTENTE)
-       =============================== */
-    channel.bind("TicketCreated", (data) => {
-        console.log("🎟️ TicketCreated", data);
-
-        // 🔒 ne compter QUE les tickets du service de l’agent
-        if (Number(data.service_id) !== serviceId) {
-            console.log("ℹ️ Ticket ignoré (autre service)");
-            return;
-        }
-
-        if (waitingCountEl) {
-            waitingCountEl.innerText =
-                Number(waitingCountEl.innerText) + 1;
-        }
-
-        console.log("➕ Client ajouté à l’attente");
-    });
-
-    /* ===============================
-       📣 TICKET APPELÉ
+       📣 TICKET APPELÉ (POUR MOI)
        =============================== */
     channel.bind("TicketCalled", (data) => {
-        console.log("📣 TicketCalled", data);
+        console.log("📣 [AGENT] TicketCalled", data);
 
-        // 🔒 afficher UNIQUEMENT si c’est MON agent
-        if (Number(data.agent_id) !== agentId) {
-            console.log("ℹ️ TicketCalled ignoré (autre agent)");
-            return;
-        }
+        // 🔒 sécurité : ignorer si ce n’est pas mon agent
+        if (data.agent_id !== agentId) return;
 
-        // 1️⃣ synchronisation état
-        currentTicketId = Number(data.id);
+        // 1️⃣ MAJ ticket courant
+        currentTicketId = data.id;
 
         // 2️⃣ UI : client en cours
-        if (currentClientEl) {
-            currentClientEl.innerText = data.code;
-            currentClientEl.dataset.ticketId = data.id;
-        }
+        currentClientEl.innerText = data.code;
+        currentClientEl.dataset.ticketId = data.id;
 
         // 3️⃣ décrémenter attente
         if (waitingCountEl) {
@@ -90,24 +68,39 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ===============================
+       🎟️ NOUVEAU TICKET (ATTENTE)
+       =============================== */
+    channel.bind("TicketCreated", (data) => {
+        console.log("🎟️ TicketCreated", data);
+
+        // 🔒 ne compter QUE les tickets du service de l’agent
+        if (data.service_id !== serviceId) return;
+
+        if (waitingCountEl) {
+            waitingCountEl.innerText =
+                Number(waitingCountEl.innerText) + 1;
+        }
+
+        console.log("➕ Client ajouté à l’attente");
+    });
+
+    /* ===============================
        ✅ TICKET CLÔTURÉ
        =============================== */
     channel.bind("TicketClosed", (data) => {
         console.log("✅ TicketClosed", data);
 
-        // 🔒 ne réagir QUE si c’est le ticket courant de CET agent
-        if (!currentTicketId || Number(data.id) !== currentTicketId) {
-            console.log("ℹ️ TicketClosed ignoré (pas mon ticket)");
+        // 🔒 ignorer si ce n’est PAS mon ticket
+        if (!currentTicketId || data.id !== Number(currentTicketId)) {
+            console.log("ℹ️ TicketClosed ignoré (autre agent)");
             return;
         }
 
         // reset état
         currentTicketId = null;
 
-        if (currentClientEl) {
-            currentClientEl.innerText = "—";
-            currentClientEl.dataset.ticketId = "";
-        }
+        currentClientEl.innerText = "—";
+        currentClientEl.dataset.ticketId = "";
 
         console.log("🧹 Client retiré de l’écran agent");
     });
@@ -164,8 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((res) => res.json())
             .then((data) => {
                 console.log(`🟢 [AGENT] ${action} OK`, data);
-                // ⚠️ AUCUNE MAJ UI ICI
-                // → la vérité vient uniquement de Pusher
+                // ⚠️ UI mise à jour UNIQUEMENT via Pusher
             })
             .catch((err) => {
                 console.error(`🔴 [AGENT] ${action} ERROR`, err);
