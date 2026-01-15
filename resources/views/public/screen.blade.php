@@ -182,168 +182,165 @@
         }
 
         .audio-alert {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
 
-       /* ===============================
+        /* ===============================
    🔊 AUDIO OVERLAY
    =============================== */
-.audio-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.75); /* fond sombre */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
+        .audio-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            /* fond sombre */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
 
-/* Carte centrale */
-.audio-modal {
-    background: #ffffff;
-    padding: 30px 35px;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 420px;
-    text-align: center;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-    animation: pop 0.25s ease-out;
-}
+        /* Carte centrale */
+        .audio-modal {
+            background: #ffffff;
+            padding: 30px 35px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: pop 0.25s ease-out;
+        }
 
-.audio-modal h3 {
-    margin-bottom: 10px;
-    font-size: 22px;
-    color: #1e293b;
-}
+        .audio-modal h3 {
+            margin-bottom: 10px;
+            font-size: 22px;
+            color: #1e293b;
+        }
 
-.audio-modal p {
-    font-size: 15px;
-    color: #475569;
-    margin-bottom: 20px;
-}
+        .audio-modal p {
+            font-size: 15px;
+            color: #475569;
+            margin-bottom: 20px;
+        }
 
-/* Bouton */
-.btn-primary {
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-}
+        /* Bouton */
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
 
-.btn-primary:hover {
-    background: #1d4ed8;
-}
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
 
-/* Masquage après activation */
-.audio-overlay.hidden {
-    display: none;
-}
+        /* Masquage après activation */
+        .audio-overlay.hidden {
+            display: none;
+        }
 
-/* Animation légère */
-@keyframes pop {
-    from {
-        transform: scale(0.9);
-        opacity: 0;
-    }
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
+        /* Animation légère */
+        @keyframes pop {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
 
-/* ===============================
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ===============================
    📣 CARD APPEL CLIENT
    =============================== */
 
-.call-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 55vh; /* prend la place principale */
-}
+        .call-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 55vh;
+            /* prend la place principale */
+        }
 
-.call-card {
-    background: #ffffff;
-    border-radius: 24px;
-    padding: 60px 80px;
-    text-align: center;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
-    min-width: 60%;
-}
+        .call-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 60px 80px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+            min-width: 60%;
+        }
 
-/* Ligne agent */
-.agent-line {
-    font-size: 36px;
-    font-weight: 700;
-    color: #1e40af;
-    margin-bottom: 18px;
-}
+        /* Ligne agent */
+        .agent-line {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 18px;
+        }
 
-/* Ligne client (plus visible) */
-.client-line {
-    font-size: 64px;
-    font-weight: 800;
-    color: #020617;
-}
+        /* Ligne client (plus visible) */
+        .client-line {
+            font-size: 64px;
+            font-weight: 800;
+            color: #020617;
+        }
 
-/* Responsive TV / écran réduit */
-@media (max-width: 900px) {
-    .call-card {
-        padding: 40px;
-        min-width: 90%;
-    }
+        /* Responsive TV / écran réduit */
+        @media (max-width: 900px) {
+            .call-card {
+                padding: 40px;
+                min-width: 90%;
+            }
 
-    .client-line {
-        font-size: 48px;
-    }
-}
-
-
-
+            .client-line {
+                font-size: 48px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
     <div id="audio-overlay" class="audio-overlay">
-    <div class="audio-modal">
-        <h3>🔊 Activer le son</h3>
-        <p>
-            Pour entendre l’annonce vocale et la sonnerie,
-            veuillez activer le son.
-        </p>
-        <button id="enable-sound" class="btn-primary">
-            ▶️ Activer le son
-        </button>
+        <div class="audio-modal">
+            <h3>🔊 Activer le son</h3>
+            <p>
+                Pour entendre l’annonce vocale et la sonnerie,
+                veuillez activer le son.
+            </p>
+            <button id="enable-sound" class="btn-primary">
+                ▶️ Activer le son
+            </button>
+        </div>
     </div>
-</div>
-
-
-
 
     <div class="screen">
 
         <!-- ===== ZONE CENTRALE PERMANENTE ===== -->
         <div class="call-wrapper">
-    <div class="call-card">
-        <div id="agent-line" class="agent-line">
-            Agent —
-        </div>
+            <div class="call-card">
+                <div id="agent-line" class="client-line">
+                    Agent —
+                </div>
 
-        <div id="client-line" class="client-line">
-            Client —
+                <div id="client-line" class="client-line">
+                    Client —
+                </div>
+            </div>
         </div>
-    </div>
-</div>
 
 
         <!-- ===== FOOTER QR ===== -->
