@@ -39,37 +39,34 @@ class Ticket extends Model
     }
 
     protected $casts = [
+        'created_at' => 'datetime',
         'appel_at'   => 'datetime',
         'termine_at' => 'datetime',
     ];
-
 
     protected $appends = ['duree_traitement'];
 
     public function getTempsAttenteAttribute()
     {
-        if (!$this->appel_at) {
-            return '—';
+        if (!$this->appel_at || !$this->created_at) {
+            return null;
         }
 
-        return gmdate(
-            'H:i:s',
-            Carbon::parse($this->appel_at)
-                ->diffInSeconds(Carbon::parse($this->created_at))
-        );
+        $seconds = $this->created_at->diffInSeconds($this->appel_at);
+
+        return gmdate('H:i:s', $seconds);
     }
+
 
     public function getDureeTraitementAttribute()
     {
         if (!$this->appel_at || !$this->termine_at) {
-            return '—';
+            return null;
         }
 
-        return gmdate(
-            'H:i:s',
-            Carbon::parse($this->termine_at)
-                ->diffInSeconds(Carbon::parse($this->appel_at))
-        );
+        $seconds = $this->appel_at->diffInSeconds($this->termine_at);
+
+        return gmdate('H:i:s', $seconds);
     }
 
 
