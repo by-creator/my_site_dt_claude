@@ -10,7 +10,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <meta http-equiv="refresh" content="10">
+    <meta http-equiv="refresh" content="5">
 
 
     <title>Gfa | Manager</title>
