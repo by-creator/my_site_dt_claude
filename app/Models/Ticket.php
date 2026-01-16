@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
+
 
 class Ticket extends Model
 {
@@ -36,11 +38,40 @@ class Ticket extends Model
         return "{$this->service->prefix}-{$this->numero}";
     }
 
+    protected $casts = [
+        'appel_at'   => 'datetime',
+        'termine_at' => 'datetime',
+    ];
+
+
+    protected $appends = ['duree_traitement'];
+
+    public function getTempsAttenteAttribute()
+    {
+        if (!$this->appel_at) {
+            return '—';
+        }
+
+        return gmdate(
+            'H:i:s',
+            Carbon::parse($this->appel_at)
+                ->diffInSeconds(Carbon::parse($this->created_at))
+        );
+    }
+
     public function getDureeTraitementAttribute()
     {
-        if (!$this->appel_at || !$this->termine_at) return null;
-        return $this->appel_at->diffInSeconds($this->termine_at);
+        if (!$this->appel_at || !$this->termine_at) {
+            return '—';
+        }
+
+        return gmdate(
+            'H:i:s',
+            Carbon::parse($this->termine_at)
+                ->diffInSeconds(Carbon::parse($this->appel_at))
+        );
     }
+
 
     public function isClosable(): bool
     {
@@ -48,6 +79,4 @@ class Ticket extends Model
             self::EN_COURS
         ]);
     }
-
-    
 }

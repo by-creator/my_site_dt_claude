@@ -21,7 +21,7 @@
 
 <body class="bg-light">
 
-    @if (request()->routeIs('dashboard') || request()->routeIs('agents.*') || request()->routeIs('services.*'))
+    @if (request()->routeIs('dashboard') || request()->routeIs('dashboard.tickets-detail') || request()->routeIs('agents.*') || request()->routeIs('services.*'))
         @include('partials.navbar-style')
         @include('partials.navbar')
     @endif

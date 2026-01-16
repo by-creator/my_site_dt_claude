@@ -56,8 +56,14 @@ Route::resource('/admin/agents', AgentController::class);
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
+Route::get('/dashboard/ticket-detail', [DashboardController::class, 'ticketsDetail'])
+    ->name('dashboard.tickets-detail');
 
 
+Route::get(
+    '/dashboard/ticket-detail/export',
+    [DashboardController::class, 'exportTicketsDetail']
+)->name('dashboard.tickets-detail.export');
 
 
 /*
