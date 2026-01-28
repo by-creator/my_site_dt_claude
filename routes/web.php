@@ -49,6 +49,9 @@ Route::get('/ticket/{ticket}', [TicketController::class, 'show'])
 Route::post('/ticket', [TicketController::class, 'store'])
     ->name('ticket.store');
 
+Route::post('/tickets/truncate', [TicketController::class, 'truncate'])
+    ->name('tickets.truncate');
+
 
 Route::resource('/admin/services', ServiceController::class);
 Route::resource('/admin/agents', AgentController::class);

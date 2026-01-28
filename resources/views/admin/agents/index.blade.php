@@ -15,7 +15,8 @@
         <table>
             <thead>
                 <tr>
-                    <th>Nom</th>
+                    <th>Nom du guichet</th>
+                    <th>Infos du guichet</th>
                     <th>Service</th>
                     <th>Actions</th>
                 </tr>
@@ -24,6 +25,7 @@
             @foreach($agents as $agent)
                 <tr>
                     <td>{{ $agent->name }}</td>
+                    <td>{{ $agent->info }}</td>
                     <td>{{ $agent->service->name }}</td>
                     <td class="actions">
                         <a href="{{ route('agents.edit', $agent) }}" class="btn btn-warning">✏️</a>

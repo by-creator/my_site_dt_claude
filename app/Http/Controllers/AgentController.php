@@ -28,11 +28,11 @@ class AgentController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'info' => 'required|string|max:255',
             'service_id' => 'required|exists:services,id',
         ]);
 
-        Agent::create($request->only('name', 'service_id'));
-
+        Agent::create($request->only('name', 'info', 'service_id'));
         return redirect()
             ->route('agents.index')
             ->with('success', 'Agent créé avec succès');
@@ -50,11 +50,11 @@ class AgentController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'info' => 'required|string|max:255',
             'service_id' => 'required|exists:services,id',
         ]);
 
-        $agent->update($request->only('name', 'service_id'));
-
+        $agent->update($request->only('name', 'info', 'service_id'));
         return redirect()
             ->route('agents.index')
             ->with('success', 'Agent mis à jour');

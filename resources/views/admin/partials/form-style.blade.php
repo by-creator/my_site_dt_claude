@@ -50,6 +50,11 @@
         margin-top: 20px;
     }
 
+    .actions {
+        display: flex;
+        gap: 10px;
+    }
+
     .form-actions a {
         flex: 1;
         text-align: center;
@@ -60,4 +65,16 @@
         color: #1f2937;
         font-weight: 600;
     }
+
+    .btn {
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        width: 100%;
+    }
+
+    .btn-primary { background: #4f46e5; color: white; }
+    .btn-secondary { background: #e5e7eb; color: #1e293b; }
 </style>

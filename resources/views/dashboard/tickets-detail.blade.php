@@ -98,41 +98,48 @@
         <div class="table-card">
             <h4>Détail des tickets traités (par ticket)</h4>
 
-            
+            <div class="col d-flex gap-2 align-items-center">
 
-            <form method="GET" class="row g-2 mb-3">
-                <div class="col">
+                <form method="GET" class="d-flex gap-2">
                     <select name="agent_id" class="form-select">
                         <option value="">Tous les guichets</option>
                         @foreach ($agents as $agent)
                             <option value="{{ $agent->id }}">{{ $agent->name }}</option>
                         @endforeach
                     </select>
-                </div>
 
-                <div class="col">
                     <select name="statut" class="form-select">
                         <option value="">Tous statuts</option>
                         <option value="termine">Terminé</option>
                         <option value="absent">Absent</option>
                         <option value="incomplet">Incomplet</option>
                     </select>
-                </div>
 
-                <div class="col">
-                    <button class="btn btn-primary">Filtrer</button>
-                    <a href="{{ route('dashboard.tickets-detail') }}" class="btn btn-outline-secondary">
+                    <button class="btn btn-primary">🔍</button>
+
+                    <a href="{{ route('dashboard.tickets-detail') }}" class="btn btn-secondary">
                         ♻️
                     </a>
 
                     <a href="{{ route('dashboard.tickets-detail.export', request()->query()) }}" class="btn btn-success">
                         📥
                     </a>
+                </form>
 
-                </div>
+                {{-- 🔥 FORM TRUNCATE SÉPARÉ --}}
+                <form action="{{ route('tickets.truncate') }}" method="POST"
+                    onsubmit="return confirm('⚠️ Cette action supprimera tous les tickets. Continuer ?')">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">
+                        🗑️
+                    </button>
+                </form>
+
+            </div>
+            <br>
 
 
-            </form>
+
 
 
             <table class="table table-bordered">
@@ -140,6 +147,7 @@
                     <tr>
                         <th>Ticket</th>
                         <th>Guichet</th>
+                        <th>Infos du guichet</th>
                         <th>Temps d’attente</th>
                         <th>Heure appel</th>
                         <th>Heure fin</th>
@@ -152,6 +160,7 @@
                         <tr>
                             <td>{{ $ticket->code }}</td>
                             <td>{{ $ticket->agent->name ?? '—' }}</td>
+                            <td>{{ $ticket->agent->info ?? '—' }}</td>
                             <td>{{ $ticket->temps_attente ?? '—' }}</td>
                             <td>{{ $ticket->appel_at?->format('H:i:s') }}</td>
                             <td>{{ $ticket->termine_at?->format('H:i:s') }}</td>

@@ -51,5 +51,14 @@ class TicketController extends Controller
     {
         return view('ticket.show', compact('ticket'));
     }
+
+    public function truncate()
+    {
+        DB::table('tickets')->truncate();
+
+        return redirect()
+            ->back()
+            ->with('success', 'La table des tickets a été vidée avec succès.');
+    }
     
 }

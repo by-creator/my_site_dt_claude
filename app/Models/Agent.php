@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Agent extends Model
 {
-    protected $fillable = ['name', 'service_id'];
+    protected $fillable = ['name', 'info', 'service_id'];
 
     public function service()
     {

@@ -12,8 +12,11 @@
             @csrf
             @isset($agent) @method('PUT') @endisset
 
-            <label>Nom</label>
+            <label>Nom du guichet</label>
             <input name="name" value="{{ $agent->name ?? '' }}" required>
+
+            <label>Infos du guichet</label>
+            <input name="info" value="{{ $agent->info ?? '' }}" required>
 
             <label>Service</label>
             <select name="service_id" required>
@@ -31,7 +34,7 @@
                 <button class="btn btn-primary">
                     {{ isset($agent) ? 'Mettre à jour' : 'Créer' }}
                 </button>
-                <br>
+                
                 <a href="{{ route('agents.index') }}" class="btn btn-secondary">
                     Annuler
                 </a>

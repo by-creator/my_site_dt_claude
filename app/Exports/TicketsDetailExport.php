@@ -49,6 +49,7 @@ class TicketsDetailExport implements FromCollection, WithHeadings, WithMapping
         return [
             'Ticket',
             'Guichet',
+            'Infos du guichet',
             'Temps attente',
             'Heure appel',
             'Heure fin',
@@ -70,6 +71,7 @@ class TicketsDetailExport implements FromCollection, WithHeadings, WithMapping
         return [
             $ticket->code,
             $ticket->agent->name ?? '—',
+            $ticket->agent->info ?? '—',
             ucfirst($ticket->statut),
             optional($ticket->appel_at)->format('H:i:s'),
             optional($ticket->termine_at)->format('H:i:s'),
