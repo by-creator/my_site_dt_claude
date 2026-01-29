@@ -72,11 +72,14 @@ class TicketsDetailExport implements FromCollection, WithHeadings, WithMapping
             $ticket->code,
             $ticket->agent->name ?? '—',
             $ticket->agent->info ?? '—',
-            ucfirst($ticket->statut),
+            $attente,
+            
             optional($ticket->appel_at)->format('H:i:s'),
             optional($ticket->termine_at)->format('H:i:s'),
-            $attente,
             $traitement,
+            ucfirst($ticket->statut),
+            
+            
         ];
     }
 }
