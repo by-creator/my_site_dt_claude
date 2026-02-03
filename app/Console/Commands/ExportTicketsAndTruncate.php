@@ -29,8 +29,8 @@ class ExportTicketsAndTruncate extends Command
         $fullPath = Storage::disk('local')->path($filePath);
 
         // 3️⃣ Destinataires
-        $to = ['noreplysitedt@gmail.com'];
-        $cc = ['marcdamien04@gmail.com'];
+        $to = ['aliounebadara.sy@dakar-terminal.com'];
+        $cc = ['moussa.thiaw@dakar-terminal.com', 'cheikh.aw@dakar-terminal.com','marc.bongoyeba@dakar-terminal.com'];
 
         // 4️⃣ Créer dossier si nécessaire
         Storage::disk('local')->makeDirectory('exports');
