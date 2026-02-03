@@ -16,13 +16,13 @@ class TicketsExportMail extends Mailable
 
     public function __construct(string $date)
     {
-        $this->date = $date;
+        $this->date = $date; // format d-m-Y
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Monitoring Tickets GFA Export - ' . $this->date,
+            subject: "Monitoring de la GFA du {$this->date}",
         );
     }
 

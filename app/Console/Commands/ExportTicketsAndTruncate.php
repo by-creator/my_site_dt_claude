@@ -19,28 +19,35 @@ class ExportTicketsAndTruncate extends Command
 
     public function handle()
     {
-        $date = now()->format('Y-m-d');
-        $fileName = "tickets_{$date}.xlsx";
-        $filePath = "exports/{$fileName}"; // toujours slash
+        // 1️⃣ Date pour SQL et affichage
+        $sqlDate = now()->format('Y-m-d');       // pour filtrer la base
+        $displayDate = now()->format('d-m-Y');   // pour nom de fichier et mail
+
+        // 2️⃣ Chemins et fichiers
+        $fileName = "tickets_{$displayDate}.xlsx";
+        $filePath = "exports/{$fileName}";
         $fullPath = Storage::disk('local')->path($filePath);
 
-        // Destinataires
+        // 3️⃣ Destinataires
         $to = ['noreplysitedt@gmail.com'];
         $cc = ['marcdamien04@gmail.com'];
 
-        // Créer le dossier si nécessaire
+        // 4️⃣ Créer dossier si nécessaire
         Storage::disk('local')->makeDirectory('exports');
 
-        // Vérifier tickets à exporter
-        $ticketCount = Ticket::whereNotNull('appel_at')->whereNotNull('termine_at')->count();
+        // 5️⃣ Vérifier qu’il y a des tickets à exporter
+        $ticketCount = Ticket::whereNotNull('appel_at')
+            ->whereNotNull('termine_at')
+            ->count();
+
         if ($ticketCount === 0) {
             $this->warn('Aucun ticket à exporter');
             return Command::SUCCESS;
         }
         $this->info("Tickets à exporter : {$ticketCount}");
 
-        // Créer l’export
-        $request = new Request(['date' => $date]);
+        // 6️⃣ Préparer l’export
+        $request = new Request(['date' => $sqlDate]);
         $stored = Excel::store(new TicketsDetailExport($request), $filePath, 'local');
 
         $this->info('Excel::store() returned: ' . ($stored ? 'true' : 'false'));
@@ -52,15 +59,15 @@ class ExportTicketsAndTruncate extends Command
         }
 
         try {
-            // Envoyer le mail
+            // 7️⃣ Envoyer le mail avec pièce jointe
             Mail::to($to)
                 ->cc($cc)
-                ->send((new TicketsExportMail($date))->attach($fullPath));
+                ->send((new TicketsExportMail($displayDate))->attach($fullPath));
 
-            // Supprimer fichier
+            // 8️⃣ Supprimer le fichier après succès
             Storage::disk('local')->delete($filePath);
 
-            // Purge table
+            // 9️⃣ Purge table tickets
             Ticket::truncate();
 
             $this->info('Mail envoyé, fichier supprimé, table tickets vidée.');
