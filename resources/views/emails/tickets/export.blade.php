@@ -16,11 +16,7 @@ Veuillez trouver en pièce jointe **l’export des tickets du {{ $date }}**.
 @endif
 
 Merci,  
-L’équipe support
-
-@component('mail::button', ['url' => 'https://site-dt-production-98050a853413.herokuapp.com/demat'])
-LIEN D'ACCÈS PLATEFORME
-@endcomponent
+L’équipe it
 
 
 
