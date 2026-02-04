@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Queue\SerializesModels;
+use Carbon\Carbon;
 
 class TicketsExportMail extends Mailable
 {
@@ -16,7 +17,9 @@ class TicketsExportMail extends Mailable
 
     public function __construct(string $date)
     {
-        $this->date = $date; // format d-m-Y
+        $this->date = Carbon::createFromFormat('d-m-Y', $date)
+            ->subDay()
+            ->format('d-m-Y');
     }
 
     public function envelope(): Envelope
