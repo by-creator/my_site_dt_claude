@@ -19,9 +19,15 @@ class ExportTicketsAndTruncate extends Command
 
     public function handle()
     {
-        // 1️⃣ Date pour SQL et affichage
-        $sqlDate = now()->format('Y-m-d');       // pour filtrer la base
-        $displayDate = now()->format('d-m-Y');   // pour nom de fichier et mail
+        // 1️⃣ Date d’hier
+        $yesterday = now()->subDay();
+
+        // Pour SQL
+        $sqlDate = $yesterday->format('Y-m-d');
+
+        // Pour affichage / nom de fichier / mail
+        $displayDate = $yesterday->format('d-m-Y');
+
 
         // 2️⃣ Chemins et fichiers
         $fileName = "tickets_{$displayDate}.xlsx";
@@ -30,7 +36,7 @@ class ExportTicketsAndTruncate extends Command
 
         // 3️⃣ Destinataires
         $to = ['aliounebadara.sy@dakar-terminal.com'];
-        $cc = ['moussa.thiaw@dakar-terminal.com', 'cheikh.aw@dakar-terminal.com','marc.bongoyeba@dakar-terminal.com'];
+        $cc = ['moussa.thiaw@dakar-terminal.com', 'cheikh.aw@dakar-terminal.com', 'marc.bongoyeba@dakar-terminal.com'];
 
         // 4️⃣ Créer dossier si nécessaire
         Storage::disk('local')->makeDirectory('exports');
@@ -72,7 +78,6 @@ class ExportTicketsAndTruncate extends Command
 
             $this->info('Mail envoyé, fichier supprimé, table tickets vidée.');
             return Command::SUCCESS;
-
         } catch (TransportExceptionInterface $e) {
             $this->error('Échec de l’envoi du mail : ' . $e->getMessage());
             return Command::FAILURE;
