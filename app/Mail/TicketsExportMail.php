@@ -18,8 +18,7 @@ class TicketsExportMail extends Mailable
     public function __construct(string $date)
     {
         $this->date = Carbon::createFromFormat('d-m-Y', $date)
-            ->subDay()
-            ->format('d-m-Y');
+        ->format('d-m-Y');
     }
 
     public function envelope(): Envelope
