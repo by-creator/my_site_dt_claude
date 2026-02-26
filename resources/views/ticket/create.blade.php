@@ -122,6 +122,7 @@
                 <form method="POST" action="{{ route('ticket.store') }}">
                     @csrf
                     <input type="hidden" name="service_id" value="{{ $service->id }}">
+                    <input type="hidden" name="form_token" value="{{ $formToken }}">
                 </form>
             </div>
         @endforeach

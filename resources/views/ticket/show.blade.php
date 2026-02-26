@@ -99,17 +99,6 @@
             Votre numéro sera appelé à l’écran.
         </div>
 
-        <div class="ticket-actions">
-            <a href="{{ route('ticket.create') }}" class="btn-primary">
-                ➕ Prendre un autre ticket
-            </a>
-
-            {{--
-            <a href="{{ route('public.screen') }}" class="btn-secondary">
-                👀 Voir l’écran d’appel
-            </a>--}}
-        </div>
-
     </div>
 </div>
 @endsection
