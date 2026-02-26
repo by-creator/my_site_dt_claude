@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\ScreenController;
+use App\Http\Middleware\PreventBackTicket;
+
 
 
 
@@ -42,7 +44,7 @@ Route::post('/agent/{agent}/close/{ticket}/{status}', [AgentPanelController::cla
 Route::get('/ticket', [TicketController::class, 'create'])
     ->name('ticket.create');
 
-Route::get('/ticket/{ticket}', [TicketController::class, 'show'])
+Route::get('/ticket/{ticket}', [TicketController::class, 'show'])->middleware(PreventBackTicket::class)
     ->name('ticket.show');
 
 

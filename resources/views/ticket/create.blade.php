@@ -129,4 +129,16 @@
 
     </div>
 </div>
+
+@if(session('error'))
+    <div class="alert alert-danger text-center">
+        {{ session('error') }}
+    </div>
+@endif
+
+@if(session('info'))
+    <div class="alert alert-info text-center">
+        {{ session('info') }}
+    </div>
+@endif
 @endsection

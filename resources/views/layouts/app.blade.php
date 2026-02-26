@@ -11,6 +11,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
 
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+
     <title>Gfa | Manager</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -19,7 +24,10 @@
 
 <body class="bg-light">
 
-    @if (request()->routeIs('dashboard') || request()->routeIs('dashboard.tickets-detail') || request()->routeIs('agents.*') || request()->routeIs('services.*'))
+    @if (request()->routeIs('dashboard') ||
+            request()->routeIs('dashboard.tickets-detail') ||
+            request()->routeIs('agents.*') ||
+            request()->routeIs('services.*'))
         @include('partials.navbar-style')
         @include('partials.navbar')
     @endif
@@ -35,6 +43,22 @@
 
     @vite(['resources/js/pusher.js'])
     @stack('scripts')
+
+
+    <script>
+    // Empêche le cache navigateur (retour arrière)
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+        window.location.replace("{{ route('ticket.create') }}");
+    };
+
+    // Si la page est rechargée via cache (bfcache Safari/Chrome)
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            window.location.replace("{{ route('ticket.create') }}");
+        }
+    });
+</script>
 
 
 </body>
