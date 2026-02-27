@@ -45,22 +45,6 @@
     @stack('scripts')
 
 
-    <script>
-    // Empêche le cache navigateur (retour arrière)
-    window.history.pushState(null, null, window.location.href);
-    window.onpopstate = function () {
-        window.location.replace("{{ route('ticket.create') }}");
-    };
-
-    // Si la page est rechargée via cache (bfcache Safari/Chrome)
-    window.addEventListener("pageshow", function (event) {
-        if (event.persisted) {
-            window.location.replace("{{ route('ticket.create') }}");
-        }
-    });
-</script>
-
-
 </body>
 
 </html>

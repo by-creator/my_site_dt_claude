@@ -101,4 +101,11 @@
 
     </div>
 </div>
+
+<script>
+window.history.pushState(null, null, window.location.href);
+window.onpopstate = function () {
+    window.location.replace("{{ route('ticket.create') }}");
+};
+</script>
 @endsection

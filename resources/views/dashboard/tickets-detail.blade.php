@@ -115,13 +115,17 @@
                         <option value="incomplet">Incomplet</option>
                     </select>
 
-                    <button class="btn btn-primary">🔍</button>
+                    <a href="{{ route('ticket.scan') }}" class="btn btn-light">
+                        ➕
+                    </a>
 
-                    <a href="{{ route('dashboard.tickets-detail') }}" class="btn btn-secondary">
+                    <button class="btn btn-light">🔍</button>
+
+                    <a href="{{ route('dashboard.tickets-detail') }}" class="btn btn-light">
                         ♻️
                     </a>
 
-                    <a href="{{ route('dashboard.tickets-detail.export', request()->query()) }}" class="btn btn-success">
+                    <a href="{{ route('dashboard.tickets-detail.export', request()->query()) }}" class="btn btn-light">
                         📥
                     </a>
                 </form>
@@ -130,7 +134,7 @@
                 <form action="{{ route('tickets.truncate') }}" method="POST"
                     onsubmit="return confirm('⚠️ Cette action supprimera tous les tickets. Continuer ?')">
                     @csrf
-                    <button type="submit" class="btn btn-danger">
+                    <button type="submit" class="btn btn-light">
                         🗑️
                     </button>
                 </form>

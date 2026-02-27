@@ -10,10 +10,10 @@ use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
 use App\Http\Controllers\ScreenController;
 use App\Http\Middleware\PreventBackTicket;
-
-
-
-
+use App\Models\ScanToken;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 /*
 Route::get('/', function () {
@@ -40,8 +40,29 @@ Route::post('/agent/{agent}/rappel', [AgentPanelController::class, 'rappel'])
 Route::post('/agent/{agent}/close/{ticket}/{status}', [AgentPanelController::class, 'close'])
     ->name('agent.close');
 
+Route::get('/scan', function (Request $request) {
+    $token = Str::uuid();
 
-Route::get('/ticket', [TicketController::class, 'create'])
+    ScanToken::create([
+        'token' => $token,
+        'ip_address' => $request->ip(),
+        'used' => false,
+        'expires_at' => now()->addMinutes(2),
+    ]);
+
+    session(['scan_token' => $token]);
+
+    Log::info('Token généré', [
+        'token' => $token,
+        'ip' => $request->ip(),
+        'expires_at' => now()->addMinutes(2)->toDateTimeString()
+    ]);
+
+    return redirect()->route('ticket.create', ['token' => $token]);
+})->name('ticket.scan');
+
+
+Route::get('/ticket/create', [TicketController::class, 'create'])
     ->name('ticket.create');
 
 Route::get('/ticket/{ticket}', [TicketController::class, 'show'])->middleware(PreventBackTicket::class)

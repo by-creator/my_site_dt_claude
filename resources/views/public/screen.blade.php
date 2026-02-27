@@ -400,7 +400,7 @@
                2️⃣ QR CODE PRISE DE TICKET
                =============================== */
 
-            const ticketUrl = "{{ route('ticket.create') }}";
+            const ticketUrl = "{{ route('ticket.scan') }}";
 
             new QRCode(document.getElementById("qr-ticket"), {
                 text: ticketUrl,

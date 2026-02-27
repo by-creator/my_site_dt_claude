@@ -20,7 +20,8 @@ class Ticket extends Model
         'numero',
         'statut',
         'appel_at',
-        'termine_at'
+        'termine_at',
+        'ip_address',
     ];
 
     public function service()
