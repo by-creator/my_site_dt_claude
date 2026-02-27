@@ -151,11 +151,30 @@ function openTicket(card) {
     document.getElementById('overlay').style.display = 'flex';
     document.getElementById('ticketPage').style.pointerEvents = 'none';
 
-    // ⚡ Supprimer l’historique de navigation pour empêcher retour arrière
+    // ⚡ Supprimer l’historique de navigation
     history.replaceState(null, '', location.href);
 
-    // ⚡ Soumettre le formulaire dans un nouvel onglet
-    form.submit();
+    // ⚡ Créer une requête POST vers un nouvel onglet
+    const newWindow = window.open('', '_blank');
+    if (!newWindow) {
+        alert('Merci d’autoriser les popups pour continuer.');
+        return;
+    }
+
+    const tempForm = document.createElement('form');
+    tempForm.method = 'POST';
+    tempForm.action = form.action;
+    tempForm.target = newWindow.name;
+
+    // Copier les inputs
+    form.querySelectorAll('input').forEach(input => {
+        const clone = input.cloneNode();
+        tempForm.appendChild(clone);
+    });
+
+    document.body.appendChild(tempForm);
+    tempForm.submit();
+    document.body.removeChild(tempForm);
 }
 
 // ⚡ Empêcher le back navigateur de revenir sur cette page
