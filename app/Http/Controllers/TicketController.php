@@ -9,72 +9,67 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Http\Controllers\Controller;
 
 class TicketController extends Controller
 {
-    /**
-     * Vérifie si la borne est ouverte
-     */
+    // Vérifie si l'heure actuelle est dans la plage ouverte
     private function isOpen()
     {
         $now = now();
         return $now->between(now()->setTime(8, 0), now()->setTime(17, 0));
     }
 
-    /**
-     * Affiche la page de création du ticket
-     */
+    // Page de création de ticket
     public function create(Request $request)
     {
 
-    // Vérifier si la borne est ouverte
-    if (!$this->isOpen()) {
-        // ⚡ hors des heures d'ouverture → message d'info ou redirection
-        return redirect('/')->with('info', 'La borne est ouverte de 8h à 17h uniquement.');
-    }
+        // Vérifier si la borne est ouverte
+        if (!$this->isOpen()) {
+            // ⚡ hors des heures d'ouverture → message d'info ou redirection
+            return redirect('/')->with('info', 'La borne est ouverte de 8h à 17h uniquement.');
+        }
 
-    
-        $tokenValue = $request->query('token') ?? session('scan_token');
+        // 🔹 Récupérer le token depuis l'URL ou la session
+        $tokenValue = $request->query('token', session('scan_token'));
+
         Log::info('Token check', [
             'token_from_query' => $request->query('token'),
             'token_from_session' => session('scan_token'),
-            'now' => now()->toDateTimeString()
+            'now' => now(),
         ]);
 
+        // 🔹 Vérifier le token en base
         $scanToken = ScanToken::where('token', $tokenValue)
             ->where('used', false)
             ->where('expires_at', '>', now())
             ->first();
 
         if (!$scanToken) {
-            Log::warning('Token invalide ou expiré', [
-                'token' => $tokenValue,
-            ]);
+            Log::warning('Token invalide ou expiré', ['token' => $tokenValue]);
             abort(403, 'Token invalide ou déjà utilisé');
         }
 
-        // Stocker en session pour store()
+        // 🔹 Stocker le token dans la session pour store()
         session(['scan_token' => $tokenValue]);
 
         Log::info('Token valide, affichage page ticket.create', [
-            'token' => $tokenValue,
+            'token' => $scanToken->token,
             'expires_at' => $scanToken->expires_at
         ]);
 
         return view('ticket.create', [
             'services' => Service::all(),
-            'formToken' => $tokenValue,
+            'formToken' => $tokenValue
         ]);
     }
 
-    /**
-     * Stocke un ticket
-     */
+    // Stocke un ticket
     public function store(Request $request)
     {
         $request->validate([
             'service_id' => 'required|exists:services,id',
-            'token' => 'required',
+            'token' => 'required'
         ]);
 
         Log::info('Store ticket request', [
@@ -86,6 +81,7 @@ class TicketController extends Controller
         DB::beginTransaction();
 
         try {
+            // 🔹 Vérifier le token avec IP et non-utilisé
             $scanToken = ScanToken::where('token', $request->token)
                 ->where('used', false)
                 ->where('expires_at', '>', now())
@@ -95,18 +91,18 @@ class TicketController extends Controller
 
             if (!$scanToken) {
                 DB::rollBack();
-                Log::warning('Token invalide ou déjà utilisé au moment du store', [
+                Log::warning('Token invalide ou expiré lors du store', [
                     'token' => $request->token,
                     'ip' => $request->ip(),
-                    'now' => now()->toDateTimeString()
                 ]);
-                return redirect('/scan')->with('error', 'Token invalide ou déjà utilisé.');
+                return redirect()->route('ticket.scan')
+                    ->with('error', 'Token invalide ou déjà utilisé.');
             }
 
-            // Marquer le token comme utilisé
+            // 🔹 Marquer le token comme utilisé
             $scanToken->update(['used' => true]);
 
-            // Numérotation du ticket
+            // 🔹 Numérotation du ticket
             $lastNumero = Ticket::where('service_id', $request->service_id)
                 ->lockForUpdate()
                 ->max('numero');
@@ -122,31 +118,35 @@ class TicketController extends Controller
 
             Log::info('Ticket créé avec succès', [
                 'ticket_id' => $ticket->id,
-                'token' => $request->token
+                'token' => $scanToken->token
             ]);
 
-            return redirect()->route('ticket.show', $ticket);
+            return redirect()->route('ticket.show', $ticket->id);
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Erreur création ticket', [
+            Log::error('Erreur lors de la création du ticket', [
                 'message' => $e->getMessage()
             ]);
             throw $e;
         }
     }
 
-    /**
-     * Affiche le ticket
-     */
+    // Affiche le ticket
     public function show(Ticket $ticket, Request $request)
     {
         Log::info('Afficher ticket', [
             'ticket_id' => $ticket->id,
             'request_ip' => $request->ip(),
-            'ticket_ip' => $ticket->ip_address
+            'ticket_ip' => $ticket->ip_address,
         ]);
 
+        // 🔹 Vérifier que l'IP correspond
         if ($ticket->ip_address !== $request->ip()) {
+            Log::warning('Accès ticket interdit: IP non correspondante', [
+                'ticket_id' => $ticket->id,
+                'ticket_ip' => $ticket->ip_address,
+                'request_ip' => $request->ip()
+            ]);
             abort(403);
         }
 
@@ -157,10 +157,24 @@ class TicketController extends Controller
             ->header('Expires', '0');
     }
 
+    // Helper pour stocker les tickets dans la session
+    private function addTicketToSession(int $ticketId)
+    {
+        $ticketsTaken = session()->get('tickets_taken', []);
+        if (!in_array($ticketId, $ticketsTaken)) {
+            $ticketsTaken[] = $ticketId;
+            session()->put('tickets_taken', $ticketsTaken);
+            Log::info('Ticket ajouté à la session', ['ticket_id' => $ticketId]);
+        }
+    }
+
+    // Vider la table tickets
     public function truncate()
     {
         DB::table('tickets')->truncate();
-        Log::info('Table tickets vidée');
-        return redirect()->back()->with('success', 'La table des tickets a été vidée avec succès.');
+        Log::warning('Table tickets vidée');
+
+        return redirect()->back()
+            ->with('success', 'La table des tickets a été vidée avec succès.');
     }
 }

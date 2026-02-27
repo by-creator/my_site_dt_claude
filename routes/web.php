@@ -65,7 +65,7 @@ Route::get('/scan', function (Request $request) {
 Route::get('/ticket/create', [TicketController::class, 'create'])
     ->name('ticket.create');
 
-Route::get('/ticket/{ticket}', [TicketController::class, 'show'])->middleware(PreventBackTicket::class)
+Route::get('/ticket/{ticket}', [TicketController::class, 'show'])
     ->name('ticket.show');
 
 

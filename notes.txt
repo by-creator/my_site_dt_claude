@@ -1,12 +1,5 @@
-// 🔒 Vérification horaire (activer si besoin)
-        /*
+ // Vérifier si la borne est ouverte
         if (!$this->isOpen()) {
-            Log::warning('Tentative hors horaire', [
-                'ip' => $request->ip(),
-            ]);
-
-            return redirect()
-                ->route('ticket.create')
-                ->with('error', 'Service fermé.');
+            // ⚡ hors des heures d'ouverture → message d'info ou redirection
+            return redirect('/')->with('info', 'La borne est ouverte de 8h à 17h uniquement.');
         }
-        */
