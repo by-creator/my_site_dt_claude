@@ -134,20 +134,13 @@ class TicketController extends Controller
     // Affiche le ticket
     public function show(Ticket $ticket, Request $request)
     {
-        Log::info('Afficher ticket', [
-            'ticket_id' => $ticket->id,
-            'request_ip' => $request->ip(),
-            'ticket_ip' => $ticket->ip_address,
-        ]);
-
-        // 🔹 Vérifier que l'IP correspond
         if ($ticket->ip_address !== $request->ip()) {
-            Log::warning('Accès ticket interdit: IP non correspondante', [
+            Log::warning('Tentative d’accès non autorisé', [
                 'ticket_id' => $ticket->id,
-                'ticket_ip' => $ticket->ip_address,
-                'request_ip' => $request->ip()
+                'request_ip' => $request->ip(),
+                'ticket_ip' => $ticket->ip_address
             ]);
-            abort(403);
+            abort(403, 'Accès interdit');
         }
 
         return response()
